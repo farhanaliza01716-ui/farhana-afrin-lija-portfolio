@@ -7,7 +7,6 @@ import {
   Download,
   FileText,
   Printer,
-  Upload,
   X,
 } from 'lucide-react';
 import {
@@ -105,8 +104,6 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
 interface DetailModalProps {
   modalState: ModalState;
   galleryItems: GalleryItem[];
-  customPhotos: Record<string, string>;
-  onUploadPhoto: (slotId: string, dataUrl: string) => void;
   onClose: () => void;
   onSelectLightboxIndex: (index: number) => void;
 }
@@ -114,8 +111,6 @@ interface DetailModalProps {
 export const DetailModal: React.FC<DetailModalProps> = ({
   modalState,
   galleryItems,
-  customPhotos,
-  onUploadPhoto,
   onClose,
   onSelectLightboxIndex,
 }) => {
@@ -139,18 +134,6 @@ export const DetailModal: React.FC<DetailModalProps> = ({
   }, [modalState, galleryItems.length, onClose, onSelectLightboxIndex]);
 
   if (modalState.type === 'none') return null;
-
-  const handleFileChange = (slotId: string, e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        onUploadPhoto(slotId, reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
-  };
 
   const handleDownloadResume = () => {
     const resumeText = [
@@ -250,9 +233,9 @@ export const DetailModal: React.FC<DetailModalProps> = ({
         <div className="space-y-5 font-body text-base text-light-on-surface-variant dark:text-dark-on-surface-variant">
           {modalState.type === 'caseStudy' && (
             <>
-              {(customPhotos[modalState.item.id] || modalState.item.image) && (
+              {modalState.item.image && (
                 <PortfolioImage
-                  src={customPhotos[modalState.item.id] || modalState.item.image}
+                  src={modalState.item.image}
                   alt={modalState.item.imageAlt || modalState.item.title}
                   title={modalState.item.title}
                   aspectClass="aspect-video"
@@ -268,62 +251,27 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                   <li key={idx}>{bullet}</li>
                 ))}
               </ul>
-              <div className="p-4 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <span className="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Attach a custom photograph from this corporate event (saved locally in your browser).
-                </span>
-                <label className="inline-flex items-center gap-2 px-3 py-2 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-xs font-medium text-light-primary dark:text-dark-primary hover:border-accent cursor-pointer shrink-0">
-                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Upload Event Photo</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    onChange={(e) => handleFileChange(modalState.item.id, e)}
-                  />
-                </label>
-              </div>
             </>
           )}
 
           {modalState.type === 'certificate' && (
             <>
               <p className="text-sm sm:text-base">{modalState.description}</p>
-              {customPhotos[`cert-${modalState.title}`] ? (
-                <PortfolioImage
-                  src={customPhotos[`cert-${modalState.title}`]}
-                  alt={modalState.title}
-                  aspectClass="aspect-video"
-                />
-              ) : (
-                <div className="relative p-8 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-accent/60 text-center flex flex-col items-center justify-center gap-3">
-                  <div className="w-12 h-12 rounded-full border border-accent bg-light-primary text-accent flex items-center justify-center">
-                    <Award className="w-6 h-6" aria-hidden="true" />
-                  </div>
-                  <p className="font-body text-xs uppercase tracking-widest text-light-secondary dark:text-dark-secondary">
-                    {modalState.kind}
-                  </p>
-                  <p className="font-headline text-xl font-semibold text-light-primary dark:text-dark-primary max-w-md text-balance">
-                    {modalState.title}
-                  </p>
-                  <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    Awarded to Farhana Afrin Lija
-                    {modalState.issuer ? ` · ${modalState.issuer}` : ''}
-                    {modalState.year ? ` · ${modalState.year}` : ''}
-                  </p>
+              <div className="relative p-8 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-accent/60 text-center flex flex-col items-center justify-center gap-3">
+                <div className="w-12 h-12 rounded-full border border-accent bg-light-primary text-accent flex items-center justify-center">
+                  <Award className="w-6 h-6" aria-hidden="true" />
                 </div>
-              )}
-              <div className="flex justify-end">
-                <label className="inline-flex items-center gap-2 px-3 py-2 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant text-xs font-medium text-light-primary dark:text-dark-primary hover:border-accent cursor-pointer">
-                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Upload Original Certificate Scan</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    onChange={(e) => handleFileChange(`cert-${modalState.title}`, e)}
-                  />
-                </label>
+                <p className="font-body text-xs uppercase tracking-widest text-light-secondary dark:text-dark-secondary">
+                  {modalState.kind}
+                </p>
+                <p className="font-headline text-xl font-semibold text-light-primary dark:text-dark-primary max-w-md text-balance">
+                  {modalState.title}
+                </p>
+                <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Awarded to Farhana Afrin Lija
+                  {modalState.issuer ? ` · ${modalState.issuer}` : ''}
+                  {modalState.year ? ` · ${modalState.year}` : ''}
+                </p>
               </div>
             </>
           )}
@@ -332,11 +280,10 @@ export const DetailModal: React.FC<DetailModalProps> = ({
             <>
               {(() => {
                 const active = galleryItems[modalState.index];
-                const imgSrc = customPhotos[active.id] || active.image;
                 return (
                   <div className="space-y-4">
                     <PortfolioImage
-                      src={imgSrc}
+                      src={active.image}
                       alt={active.imageAlt}
                       title={active.title}
                       aspectClass="aspect-[4/3]"
@@ -369,16 +316,6 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                           <ChevronRight className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </div>
-                      <label className="inline-flex items-center gap-2 px-3 py-2 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant text-xs font-medium text-light-primary dark:text-dark-primary hover:border-accent cursor-pointer">
-                        <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Replace with Original Photo</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="sr-only"
-                          onChange={(e) => handleFileChange(active.id, e)}
-                        />
-                      </label>
                     </div>
                   </div>
                 );

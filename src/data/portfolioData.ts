@@ -72,12 +72,13 @@ export interface GalleryItem {
 }
 
 export const PORTFOLIO_IMAGES = {
-  eventSalesMeeting: '/src/assets/images/event_sales_meeting_1797221118136.jpg',
-  commercialConference: '/src/assets/images/commercial_conference_1797221119177.jpg',
-  csrTreePlantation: '/src/assets/images/csr_tree_plantation_1797221119504.jpg',
-  awardCeremonyTrophy: '/src/assets/images/award_ceremony_trophy_1797221120517.jpg',
-  corporateWorkshopAi: '/src/assets/images/corporate_workshop_ai_1797221120427.jpg',
-  executiveOfficeDesk: '/src/assets/images/executive_office_desk_1797221120765.jpg',
+  portrait: '/assets/images/farhana-afrin-lija-portrait.png',
+  eventSalesMeeting: '/assets/images/event_sales_meeting_1797221118136.jpg',
+  commercialConference: '/assets/images/commercial_conference_1797221119177.jpg',
+  csrTreePlantation: '/assets/images/csr_tree_plantation_1797221119504.jpg',
+  awardCeremonyTrophy: '/assets/images/award_ceremony_trophy_1797221120517.jpg',
+  corporateWorkshopAi: '/assets/images/corporate_workshop_ai_1797221120427.jpg',
+  executiveOfficeDesk: '/assets/images/executive_office_desk_1797221120765.jpg',
 } as const;
 
 export const NAV_LINKS = [

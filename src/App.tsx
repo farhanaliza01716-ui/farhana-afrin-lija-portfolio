@@ -22,11 +22,9 @@ import {
   Medal,
   MessageSquare,
   Network,
-  RotateCcw,
   Send,
   ShieldCheck,
   TrendingUp,
-  Upload,
   Users,
 } from 'lucide-react';
 import { Header } from './components/Header';
@@ -45,11 +43,11 @@ import {
   GalleryCategory,
   HERO_HIGHLIGHTS,
   LANGUAGES,
+  PORTFOLIO_IMAGES,
   TRAINING_ITEMS,
 } from './data/portfolioData';
 
 const STORAGE_THEME_KEY = 'fal_theme';
-const STORAGE_PHOTOS_KEY = 'fal_custom_photos';
 
 export default function App() {
   const [isDark, setIsDark] = useState<boolean>(() => {
@@ -64,14 +62,6 @@ export default function App() {
   const [expFilter, setExpFilter] = useState<ExperienceFilter>('all');
   const [galleryFilter, setGalleryFilter] = useState<GalleryCategory>('all');
   const [modalState, setModalState] = useState<ModalState>({ type: 'none' });
-  const [customPhotos, setCustomPhotos] = useState<Record<string, string>>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_PHOTOS_KEY);
-      return raw ? (JSON.parse(raw) as Record<string, string>) : {};
-    } catch {
-      return {};
-    }
-  });
 
   // Contact Form State
   const [contactName, setContactName] = useState('');
@@ -97,43 +87,6 @@ export default function App() {
       // Ignore storage errors in private browsing
     }
   }, [isDark]);
-
-  const handleUploadPhoto = (slotId: string, dataUrl: string) => {
-    setCustomPhotos((prev) => {
-      const next = { ...prev, [slotId]: dataUrl };
-      try {
-        localStorage.setItem(STORAGE_PHOTOS_KEY, JSON.stringify(next));
-      } catch {
-        // Storage quota fallback: keep in session state
-      }
-      return next;
-    });
-  };
-
-  const handleResetPhoto = (slotId: string) => {
-    setCustomPhotos((prev) => {
-      const next = { ...prev };
-      delete next[slotId];
-      try {
-        localStorage.setItem(STORAGE_PHOTOS_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore storage errors
-      }
-      return next;
-    });
-  };
-
-  const handlePortraitFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        handleUploadPhoto('hero-portrait', reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
-  };
 
   const filteredExperience = useMemo(
     () =>
@@ -291,65 +244,22 @@ export default function App() {
               {/* Professional Portrait Placement */}
               <div className="lg:col-span-5">
                 <div className="relative p-4 rounded-md border border-accent bg-light-surface-container-low dark:bg-dark-surface-container">
-                  {customPhotos['hero-portrait'] ? (
-                    <div className="relative aspect-[4/5] w-full rounded-sm overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant">
-                      <img
-                        src={customPhotos['hero-portrait']}
-                        alt="Farhana Afrin Lija executive portrait"
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent p-5 flex items-end justify-between gap-2">
-                        <div>
-                          <p className="font-headline text-lg font-semibold text-white">
-                            Farhana Afrin Lija
-                          </p>
-                          <p className="font-body text-xs text-accent">
-                            Tex Zippers (BD) Limited · Dhaka
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleResetPhoto('hero-portrait')}
-                          aria-label="Restore monogram portrait frame"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-sm bg-black/50 text-white border border-white/25 text-xs hover:border-accent cursor-pointer"
-                        >
-                          <RotateCcw className="w-3 h-3" aria-hidden="true" />
-                          <span>Reset</span>
-                        </button>
-                      </div>
+                  <div className="relative aspect-[4/5] w-full rounded-sm overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant bg-light-primary-container dark:bg-dark-surface-container-high">
+                    <img
+                      src={PORTFOLIO_IMAGES.portrait}
+                      alt="Farhana Afrin Lija — Assistant Manager at Tex Zippers (BD) Limited"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover object-top"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-5">
+                      <p className="font-headline text-lg font-semibold text-white">
+                        Farhana Afrin Lija
+                      </p>
+                      <p className="font-body text-xs font-medium text-accent">
+                        Assistant Manager · Tex Zippers (BD) Limited, Dhaka
+                      </p>
                     </div>
-                  ) : (
-                    <div className="aspect-[4/5] w-full rounded-sm bg-light-primary-container dark:bg-dark-surface-container-high flex flex-col items-center justify-center text-center p-8 gap-4 border border-light-outline-variant dark:border-dark-outline-variant">
-                      <div className="w-24 h-24 rounded-full border-2 border-accent flex items-center justify-center bg-light-primary text-light-on-primary">
-                        <span className="font-headline text-3xl font-semibold text-accent">
-                          FAL
-                        </span>
-                      </div>
-                      <div className="flex flex-col gap-1.5">
-                        <p className="font-headline text-[22px] leading-[30px] font-semibold text-light-on-primary dark:text-dark-on-surface">
-                          Farhana Afrin Lija
-                        </p>
-                        <p className="font-body text-sm text-light-on-primary-container dark:text-dark-on-surface-variant">
-                          Assistant Manager — Executive Office, HR &amp; Administration, and Project
-                          Coordination
-                        </p>
-                        <p className="font-body text-xs font-medium text-accent uppercase tracking-wider pt-1">
-                          Tex Zippers (BD) Limited · Dhaka
-                        </p>
-                      </div>
-                      <label className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-sm border border-accent/50 text-xs font-medium text-light-on-primary-container dark:text-dark-on-surface hover:border-accent hover:bg-light-primary/40 transition-colors cursor-pointer">
-                        <Upload className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-                        <span>Upload Original Portrait</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="sr-only"
-                          onChange={handlePortraitFile}
-                        />
-                      </label>
-                    </div>
-                  )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -579,24 +489,22 @@ export default function App() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-              {CASE_STUDIES.map((cs) => {
-                const imgSrc = customPhotos[cs.id] || cs.image;
-                return (
-                  <article
-                    key={cs.id}
-                    className={`${
-                      cs.wide ? 'md:col-span-2' : ''
-                    } group h-full flex flex-col justify-between gap-4 p-6 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-accent transition-colors duration-150`}
-                  >
-                    <div className="flex flex-col gap-3">
-                      {imgSrc && (
-                        <PortfolioImage
-                          src={imgSrc}
-                          alt={cs.imageAlt || cs.title}
-                          title={cs.title}
-                          aspectClass="aspect-video"
-                        />
-                      )}
+              {CASE_STUDIES.map((cs) => (
+                <article
+                  key={cs.id}
+                  className={`${
+                    cs.wide ? 'md:col-span-2' : ''
+                  } group h-full flex flex-col justify-between gap-4 p-6 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-accent transition-colors duration-150`}
+                >
+                  <div className="flex flex-col gap-3">
+                    {cs.image && (
+                      <PortfolioImage
+                        src={cs.image}
+                        alt={cs.imageAlt || cs.title}
+                        title={cs.title}
+                        aspectClass="aspect-video"
+                      />
+                    )}
                       <div className="flex items-center gap-2 font-body text-xs font-medium text-light-secondary dark:text-dark-secondary pt-1">
                         <span className="uppercase tracking-wider">{cs.category}</span>
                         <span aria-hidden="true">·</span>
@@ -620,8 +528,7 @@ export default function App() {
                       </button>
                     </footer>
                   </article>
-                );
-              })}
+              ))}
             </div>
           </section>
 
@@ -902,7 +809,6 @@ export default function App() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredGallery.map((item) => {
                 const fullIndex = GALLERY_ITEMS.findIndex((g) => g.id === item.id);
-                const imgSrc = customPhotos[item.id] || item.image;
                 return (
                   <button
                     key={item.id}
@@ -916,7 +822,7 @@ export default function App() {
                     className="text-left group rounded-md overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low hover:border-accent transition-colors duration-150 cursor-pointer"
                   >
                     <PortfolioImage
-                      src={imgSrc}
+                      src={item.image}
                       alt={item.imageAlt}
                       title={item.title}
                       aspectClass="aspect-[4/3]"
@@ -1207,8 +1113,6 @@ export default function App() {
         <DetailModal
           modalState={modalState}
           galleryItems={GALLERY_ITEMS}
-          customPhotos={customPhotos}
-          onUploadPhoto={handleUploadPhoto}
           onClose={() => setModalState({ type: 'none' })}
           onSelectLightboxIndex={(index) => setModalState({ type: 'lightbox', index })}
         />
